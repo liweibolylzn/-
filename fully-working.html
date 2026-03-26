@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能笔记应用 - 完整工作版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .app-header {
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .folder-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .folder-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            user-select: none;
+            min-height: 56px;
+        }
+
+        .folder-item:hover {
+            background: #f0f0f0;
+        }
+
+        .folder-item.active {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .folder-icon {
+            margin-right: 10px;
+            color: #FFA000;
+        }
+
+        .folder-name {
+            flex: 1;
+        }
+
+        .folder-count {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .folder-actions {
+            display: none;
+            margin-left: 10px;
+            gap: 5px;
+        }
+
+        .folder-item:hover .folder-actions {
+            display: flex;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 8px;
+            color: #666;
+            transition: all 0.2s;
+            min-width: 48px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .create-note-btn {
+            width: 100%;
+            padding: 16px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background 0.2s;
+            min-height: 56px;
+        }
+
+        .create-note-btn:hover {
+            background: #1976D2;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+        }
+
+        .notes-panel {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notes-header {
+            margin-bottom: 20px;
+        }
+
+        .notes-header h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 18px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 10px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #2196F3;
+        }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .note-item {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 64px;
+        }
+
+        .note-item:hover {
+            border-color: #2196F3;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .note-item.active {
+            background: #E3F2FD;
+            border-color: #2196F3;
+        }
+
+        .note-item-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .note-item-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .editor-panel {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            background: white;
+        }
+
+        .editor-panel.active {
+            display: flex;
+        }
+
+        .editor-header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .note-title {
+            flex: 1;
+            font-size: 20px;
+            font-weight: 500;
+            border: none;
+            outline: none;
+            color: #333;
+            padding: 12px 0;
+            min-height: 48px;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .editor-toolbar {
+            padding: 10px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            background: #fafafa;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 2px;
+            padding: 0 5px;
+            border-right: 1px solid #ddd;
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar-btn {
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+            font-weight: 500;
+            min-width: 48px;
+            min-height: 48px;
+        }
+
+        .toolbar-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .toolbar-btn.active {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+
+        .toolbar-select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            outline: none;
+            cursor: pointer;
+            font-size: 16px;
+            min-height: 48px;
+        }
+
+        .editor-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            outline: none;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .editor-content:focus {
+            background: #fafafa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .empty-state .material-icons {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        /* 对话框样式 */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+        }
+
+        .dialog {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .dialog-header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialog-header h3 {
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .dialog-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .dialog-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .dialog-input:focus {
+            border-color: #2196F3;
+        }
+
+        .dialog-footer {
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            min-height: 48px;
+            min-width: 120px;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+
+        /* 上下文菜单样式 */
+        .context-menu {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            padding: 5px 0;
+            z-index: 1001;
+            display: none;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .menu-item:hover {
+            background: #f0f0f0;
+        }
+
+        .menu-item .material-icons {
+            font-size: 16px;
+        }
+
+        /* 图片对话框样式 */
+        .tab-container {
+            width: 100%;
+        }
+
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #2196F3;
+            border-bottom-color: #2196F3;
+        }
+
+        .tab-content {
+            min-height: 150px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .image-preview {
+            margin-top: 15px;
+            text-align: center;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 4px;
+        }
+
+        .upload-info {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Toast 提示样式 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 1001;
+            animation: fadeInOut 3s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            10%, 90% { opacity: 1; }
+        }
+
+        /* Material Icons */
+        .material-icons {
+            font-family: 'Material Icons';
+            font-size: 20px;
+        }
+
+        /* 选中文本样式 */
+        .editor-content ::selection {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .notes-panel {
+                width: 280px;
+            }
+
+            .editor-toolbar {
+                padding: 10px;
+                gap: 2px;
+            }
+
+            .toolbar-btn {
+                padding: 4px 6px;
+                font-size: 12px;
+            }
+        }
+
+        /* 移动设备优化 */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 12px 16px;
+            }
+
+            .app-title {
+                font-size: 18px;
+            }
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .notes-panel {
+                width: 280px;
+            }
+
+            .editor-toolbar {
+                padding: 12px;
+                gap: 4px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .editor-toolbar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .toolbar-btn {
+                padding: 12px;
+                font-size: 16px;
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            .toolbar-group {
+                flex-wrap: nowrap;
+                min-width: 140px;
+            }
+
+            .folder-item {
+                padding: 16px;
+                min-height: 56px;
+            }
+
+            .note-item {
+                padding: 16px;
+                min-height: 56px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 12px;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .notes-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .editor-toolbar {
+                padding: 8px;
+                gap: 2px;
+            }
+
+            .toolbar-group {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .toolbar-btn {
+                padding: 14px;
+                font-size: 18px;
+                min-width: 48px;
+                min-height: 48px;
+            }
+
+            .toolbar-select {
+                padding: 12px;
+                font-size: 16px;
+            }
+
+            .note-title {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .toolbar-btn {
+                padding: 16px;
+                font-size: 20px;
+                min-width: 52px;
+                min-height: 52px;
+            }
+
+            .toolbar-select {
+                padding: 14px;
+                font-size: 18px;
+            }
+
+            .folder-item, .note-item {
+                padding: 18px;
+                min-height: 64px;
+            }
+
+            .app-title {
+                font-size: 20px;
+            }
+
+            .note-title {
+                font-size: 22px;
+            }
+        }
+
+        /* 改善触摸体验 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea, [contenteditable] {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: auto;
+        }
+
+        .folder-item, .note-item, .toolbar-btn, .action-btn {
+            touch-action: manipulation;
+        }
+
+        /* 防止文本选中时的默认高亮样式 */
+        .note-item-title, .folder-name {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">
+                <span class="material-icons">note_add</span>
+                智能笔记
+            </h1>
+            <div>
+                <button class="toolbar-btn" onclick="showCreateFolderDialog()">
+                    <span class="material-icons">add</span>
+                    新建文件夹
+                </button>
+                <button class="toolbar-btn" onclick="showAboutDialog()">
+                    <span class="material-icons">info</span>
+                    关于
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="folder-section">
+                    <h3>文件夹</h3>
+                    <div id="folderList">
+                        <div class="folder-item active" onclick="switchFolder('all')" data-folder-id="all">
+                            <span class="material-icons folder-icon">folder</span>
+                            <span class="folder-name">全部笔记</span>
+                            <span class="folder-count">(0)</span>
+                            <div class="folder-actions">
+                                <button class="action-btn" onclick="showFolderMenu(event, 'all')" title="更多操作">
+                                    <span class="material-icons">more_vert</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="folder-item" onclick="switchFolder('default')" data-folder-id="default">
+                            <span class="material-icons folder-icon">folder_special</span>
+                            <span class="folder-name">默认文件夹</span>
+                            <span class="folder-count">(0)</span>
+                            <div class="folder-actions">
+                                <button class="action-btn" onclick="showFolderMenu(event, 'default')" title="更多操作">
+                                    <span class="material-icons">more_vert</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="create-note-btn" onclick="createNewNote()">
+                    <span class="material-icons">create</span>
+                    新建笔记
+                </button>
+            </aside>
+
+            <main class="content-area">
+                <div class="notes-panel" id="notesPanel">
+                    <div class="notes-header">
+                        <h2>我的笔记</h2>
+                        <div class="search-box">
+                            <span class="material-icons search-icon">search</span>
+                            <input type="text" class="search-input" placeholder="搜索笔记..." id="searchInput">
+                        </div>
+                    </div>
+                    <div class="notes-list" id="notesList">
+                        <div class="empty-state">
+                            <span class="material-icons">note</span>
+                            <p>暂无笔记</p>
+                            <p>点击"新建笔记"开始记录</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-panel" id="editorPanel">
+                    <div class="editor-header">
+                        <input type="text" class="note-title" id="noteTitle" placeholder="输入笔记标题...">
+                        <div class="editor-actions">
+                            <button class="toolbar-btn" onclick="saveNote()">
+                                <span class="material-icons">save</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="deleteNote()">
+                                <span class="material-icons">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="editor-toolbar">
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('undo')" title="撤销">
+                                <span class="material-icons">undo</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('redo')" title="重做">
+                                <span class="material-icons">redo</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('bold')" title="粗体">B</button>
+                            <button class="toolbar-btn" onclick="formatText('italic')" title="斜体">I</button>
+                            <button class="toolbar-btn" onclick="formatText('underline')" title="下划线">U</button>
+                            <button class="toolbar-btn" onclick="formatText('strikeThrough')" title="删除线">
+                                <span class="material-icons">format_strikethrough</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <select class="toolbar-select" id="fontSizeSelect" onchange="changeFontSize(this.value)" title="字号">
+                                <option value="">字号</option>
+                                <option value="小">小</option>
+                                <option value="正常">正常</option>
+                                <option value="大">大</option>
+                                <option value="极大">极大</option>
+                            </select>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('justifyLeft')" title="左对齐">
+                                <span class="material-icons">format_align_left</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyCenter')" title="居中">
+                                <span class="material-icons">format_align_center</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyRight')" title="右对齐">
+                                <span class="material-icons">format_align_right</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyFull')" title="两端对齐">
+                                <span class="material-icons">format_align_justify</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('insertUnorderedList')" title="无序列表">
+                                <span class="material-icons">format_list_bulleted</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('insertOrderedList')" title="有序列表">
+                                <span class="material-icons">format_list_numbered</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('insertCheckbox')" title="待办清单">
+                                <span class="material-icons">checklist</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="insertLink()" title="插入链接">
+                                <span class="material-icons">link</span>
+                            </button>
+                            <button class="toolbar-btn" onclick="insertImage()" title="插入图片">
+                                <span class="material-icons">image</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('formatColor')" title="文字颜色">
+                                <span class="material-icons">format_color_text</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="editor-content" id="editorContent" contenteditable="true">
+                        <p>开始输入笔记内容...</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 新建文件夹对话框 -->
+    <div class="dialog-overlay" id="folderDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>新建文件夹</h3>
+                <button class="action-btn" onclick="closeFolderDialog()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <input type="text" class="dialog-input" id="folderNameInput" placeholder="输入文件夹名称...">
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeFolderDialog()">取消</button>
+                <button class="btn btn-primary" onclick="createFolder()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件夹重命名对话框 -->
+    <div class="dialog-overlay" id="folderRenameDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>重命名文件夹</h3>
+                <button class="action-btn" onclick="closeFolderRenameDialog()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <input type="text" class="dialog-input" id="folderRenameInput" placeholder="输入新的文件夹名称...">
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeFolderRenameDialog()">取消</button>
+                <button class="btn btn-primary" onclick="renameFolder()">重命名</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 插入链接对话框 -->
+    <div class="dialog-overlay" id="linkDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>插入链接</h3>
+                <button class="action-btn" onclick="closeLinkDialog()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <input type="text" class="dialog-input" id="linkText" placeholder="链接文本">
+                <input type="url" class="dialog-input" id="linkUrl" placeholder="链接地址">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="linkNewWindow" checked>
+                    <label for="linkNewWindow">在新窗口打开</label>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeLinkDialog()">取消</button>
+                <button class="btn btn-primary" onclick="insertLinkDialog()">插入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 插入图片对话框 -->
+    <div class="dialog-overlay" id="imageDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>插入图片</h3>
+                <button class="action-btn" onclick="closeImageDialog()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="switchImageTab('url')">网络图片</button>
+                        <button class="tab-btn" onclick="switchImageTab('upload')">上传图片</button>
+                    </div>
+                    <div class="tab-content">
+                        <div id="imageUrlTab" class="tab-pane active">
+                            <input type="url" class="dialog-input" id="imageUrl" placeholder="输入图片URL地址">
+                            <div class="image-preview" id="imagePreview"></div>
+                        </div>
+                        <div id="imageUploadTab" class="tab-pane">
+                            <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                            <button class="btn btn-secondary" onclick="document.getElementById('imageUpload').click()">
+                                <span class="material-icons">upload_file</span>
+                                选择图片
+                            </button>
+                            <div class="upload-info">
+                                <p>支持格式：JPG, PNG, GIF, WebP</p>
+                                <p>最大尺寸：5MB</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeImageDialog()">取消</button>
+                <button class="btn btn-primary" onclick="insertImageDialog()">插入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件夹右键菜单 -->
+    <div class="context-menu" id="folderMenu">
+        <div class="menu-item" onclick="editFolder()">
+            <span class="material-icons">edit</span>
+            重命名
+        </div>
+        <div class="menu-item" onclick="deleteFolder()">
+            <span class="material-icons">delete</span>
+            删除
+        </div>
+    </div>
+
+    <!-- 关于对话框 -->
+    <div class="dialog-overlay" id="aboutDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>关于智汇笔记</h3>
+                <button class="action-btn" onclick="closeAboutDialog()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p style="margin-bottom: 20px;">
+                    智汇笔记是一款简洁高效的笔记应用，支持富文本编辑和文件夹分类管理。
+                </p>
+                <p style="margin-bottom: 20px;">
+                    <strong>版本：</strong>1.0.0<br>
+                    <strong>开发：</strong>个人开发者<br>
+                    <strong>发布日期：</strong>2026年3月
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="window.open('privacy-policy.html', '_blank')">
+                        <span class="material-icons">privacy_tip</span>
+                        隐私政策
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.open('terms-of-service.html', '_blank')">
+                        <span class="material-icons">description</span>
+                        用户协议
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentFolderId = 'all';
+        let currentNoteId = null;
+        let notes = [];
+        let folders = [
+            { id: 'all', name: '全部笔记', noteCount: 0 },
+            { id: 'default', name: '默认文件夹', noteCount: 0 }
+        ];
+        let currentEditFolderId = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderFolders();
+            renderNotes();
+            setupAutoSave();
+            setupEventListeners();
+        });
+
+        // 数据存储
+        function loadData() {
+            const saved = localStorage.getItem('smart-notes-data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                notes = data.notes || [];
+                folders = data.folders || folders;
+            }
+            updateFolderNoteCounts();
+        }
+
+        function saveData() {
+            const data = { notes, folders };
+            localStorage.setItem('smart-notes-data', JSON.stringify(data));
+        }
+
+        function updateFolderNoteCounts() {
+            folders.forEach(folder => {
+                if (folder.id === 'all') {
+                    folder.noteCount = notes.length;
+                } else {
+                    folder.noteCount = notes.filter(note => note.folderId === folder.id).length;
+                }
+            });
+        }
+
+        // UI渲染
+        function renderFolders() {
+            const folderList = document.getElementById('folderList');
+            folderList.innerHTML = '';
+
+            folders.forEach(folder => {
+                const folderEl = document.createElement('div');
+                folderEl.className = 'folder-item' + (folder.id === currentFolderId ? ' active' : '');
+                folderEl.setAttribute('data-folder-id', folder.id);
+
+                folderEl.innerHTML = `
+                    <span class="material-icons folder-icon">${folder.id === 'all' ? 'folder' : 'folder_special'}</span>
+                    <span class="folder-name">${folder.name}</span>
+                    <span class="folder-count">(${folder.noteCount})</span>
+                    <div class="folder-actions">
+                        <button class="action-btn" onclick="showFolderMenu(event, '${folder.id}')" title="更多操作">
+                            <span class="material-icons">more_vert</span>
+                        </button>
+                    </div>
+                `;
+
+                folderEl.addEventListener('click', (e) => {
+                    if (!e.target.closest('.folder-actions')) {
+                        switchFolder(folder.id);
+                    }
+                });
+
+                folderList.appendChild(folderEl);
+            });
+        }
+
+        function renderNotes() {
+            const notesList = document.getElementById('notesList');
+            let filteredNotes = currentFolderId === 'all' ? notes : notes.filter(note => note.folderId === currentFolderId);
+
+            notesList.innerHTML = '';
+
+            if (filteredNotes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons">note</span>
+                        <p>暂无笔记</p>
+                        <p>点击"新建笔记"开始记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredNotes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+            filteredNotes.forEach(note => {
+                const noteEl = document.createElement('div');
+                noteEl.className = 'note-item' + (note.id === currentNoteId ? ' active' : '');
+
+                const date = new Date(note.updatedAt);
+                const dateStr = formatDate(date);
+
+                noteEl.innerHTML = `
+                    <div class="note-item-title">${escapeHtml(note.title)}</div>
+                    <div class="note-item-meta">${dateStr}</div>
+                `;
+
+                noteEl.addEventListener('click', () => {
+                    openNote(note.id);
+                });
+
+                notesList.appendChild(noteEl);
+            });
+        }
+
+        // 文件夹操作
+        function switchFolder(folderId) {
+            currentFolderId = folderId;
+            currentNoteId = null;
+
+            // 更新UI
+            document.querySelectorAll('.folder-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-folder-id="${folderId}"]`).classList.add('active');
+
+            // 切换视图
+            document.getElementById('editorPanel').classList.remove('active');
+            document.getElementById('notesPanel').style.display = 'flex';
+
+            renderNotes();
+        }
+
+        function showCreateFolderDialog() {
+            document.getElementById('folderDialog').classList.add('active');
+            document.getElementById('folderNameInput').value = '';
+            document.getElementById('folderNameInput').focus();
+        }
+
+        function closeFolderDialog() {
+            document.getElementById('folderDialog').classList.remove('active');
+        }
+
+        function createFolder() {
+            const name = document.getElementById('folderNameInput').value.trim();
+            if (!name) {
+                showToast('请输入文件夹名称');
+                return;
+            }
+
+            const folder = {
+                id: Date.now().toString(),
+                name: name,
+                noteCount: 0
+            };
+
+            folders.push(folder);
+            saveData();
+            updateFolderNoteCounts();
+            renderFolders();
+            closeFolderDialog();
+            showToast('文件夹创建成功');
+        }
+
+        function editFolder() {
+            // 从全局变量获取当前编辑的文件夹ID
+            if (!currentEditFolderId) return;
+
+            const folder = folders.find(f => f.id === currentEditFolderId);
+            if (!folder || (folder.id === 'all' || folder.id === 'default')) {
+                return;
+            }
+
+            document.getElementById('folderRenameInput').value = folder.name;
+            document.getElementById('folderRenameDialog').classList.add('active');
+            document.getElementById('folderRenameInput').focus();
+        }
+
+        function closeFolderRenameDialog() {
+            document.getElementById('folderRenameDialog').classList.remove('active');
+            currentEditFolderId = null;
+        }
+
+        function renameFolder() {
+            if (!currentEditFolderId) return;
+
+            const newName = document.getElementById('folderRenameInput').value.trim();
+            if (!newName) {
+                showToast('请输入文件夹名称');
+                return;
+            }
+
+            const folder = folders.find(f => f.id === currentEditFolderId);
+            if (folder) {
+                folder.name = newName;
+                saveData();
+                renderFolders();
+                showToast('文件夹重命名成功');
+            }
+            closeFolderRenameDialog();
+        }
+
+        function deleteFolder(folderId) {
+            const folder = folders.find(f => f.id === folderId);
+            if (!folder || (folder.id === 'all' || folder.id === 'default')) {
+                return;
+            }
+
+            if (confirm(`确定要删除文件夹"${folder.name}"吗？该文件夹下的笔记将移动到默认文件夹。`)) {
+                // 将该文件夹下的笔记移动到默认文件夹
+                notes.forEach(note => {
+                    if (note.folderId === folderId) {
+                        note.folderId = 'default';
+                    }
+                });
+
+                // 删除文件夹
+                folders = folders.filter(f => f.id !== folderId);
+                saveData();
+                updateFolderNoteCounts();
+                renderFolders();
+                renderNotes();
+                showToast('文件夹删除成功');
+            }
+        }
+
+        function showFolderMenu(event, folderId) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const menu = document.getElementById('folderMenu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+
+            // 点击其他地方关闭菜单
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 0);
+        }
+
+        // 笔记操作
+        function createNewNote() {
+            const note = {
+                id: Date.now().toString(),
+                title: '新建笔记',
+                content: '',
+                folderId: currentFolderId,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            notes.push(note);
+            saveData();
+            updateFolderNoteCounts();
+            openNote(note.id);
+        }
+
+        function openNote(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            currentNoteId = noteId;
+
+            // 更新UI
+            document.querySelectorAll('.note-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.note-item').classList.add('active');
+
+            // 显示编辑器
+            document.getElementById('notesPanel').style.display = 'none';
+            document.getElementById('editorPanel').classList.add('active');
+
+            // 设置内容
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('editorContent').innerHTML = note.content;
+
+            // 更新文件夹计数
+            renderFolders();
+        }
+
+        function saveNote() {
+            if (!currentNoteId) return;
+
+            const note = notes.find(n => n.id === currentNoteId);
+            if (!note) return;
+
+            note.title = document.getElementById('noteTitle').value.trim() || '无标题笔记';
+            note.content = document.getElementById('editorContent').innerHTML;
+            note.updatedAt = new Date().toISOString();
+
+            saveData();
+            updateFolderNoteCounts();
+            renderFolders();
+            renderNotes();
+            showToast('笔记已保存');
+        }
+
+        function deleteNote() {
+            if (!currentNoteId) return;
+
+            if (confirm('确定要删除这篇笔记吗？')) {
+                notes = notes.filter(n => n.id !== currentNoteId);
+                saveData();
+                updateFolderNoteCounts();
+
+                currentNoteId = null;
+                document.getElementById('notesPanel').style.display = 'flex';
+                document.getElementById('editorPanel').classList.remove('active');
+
+                renderFolders();
+                renderNotes();
+                showToast('笔记已删除');
+            }
+        }
+
+        // 编辑器功能
+        function formatText(command, value = null) {
+            if (command === 'formatColor') {
+                const color = prompt('请输入颜色代码（如 #FF0000）或颜色名称（如 red）：', '#000000');
+                if (color) {
+                    document.execCommand('foreColor', false, color);
+                }
+            } else {
+                document.execCommand(command, false, value);
+            }
+        }
+
+        function changeFontSize(size) {
+            if (!size) return;
+
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                const span = document.createElement('span');
+
+                // 根据选择设置字体大小
+                switch(size) {
+                    case '小':
+                        span.style.fontSize = '12px';
+                        break;
+                    case '正常':
+                        span.style.fontSize = '16px';
+                        break;
+                    case '大':
+                        span.style.fontSize = '20px';
+                        break;
+                    case '极大':
+                        span.style.fontSize = '24px';
+                        break;
+                    default:
+                        span.style.fontSize = '16px';
+                }
+
+                if (range.toString()) {
+                    span.appendChild(range.extractContents());
+                    range.deleteContents();
+                    range.insertNode(span);
+
+                    // 选中新设置的文字
+                    selection.removeAllRanges();
+                    const newRange = document.createRange();
+                    newRange.selectNodeContents(span);
+                    selection.addRange(newRange);
+                } else {
+                    // 如果没有选中文字，设置字体大小后插入占位符
+                    const text = document.createTextNode(' ');
+                    span.appendChild(text);
+                    span.style.color = 'transparent'; // 使占位符不可见
+                    range.insertNode(span);
+
+                    // 插入一个空格以便用户能看到光标位置
+                    const space = document.createTextNode('\u00A0');
+                    range.insertNode(space);
+                    selection.collapseToEnd();
+                }
+            }
+        }
+
+        function insertLink() {
+            // 显示链接对话框
+            showLinkDialog();
+        }
+
+        function insertImage() {
+            // 显示图片对话框
+            showImageDialog();
+        }
+
+        // 对话框操作
+        function showLinkDialog() {
+            document.getElementById('linkDialog').classList.add('active');
+            document.getElementById('linkText').value = '';
+            document.getElementById('linkUrl').value = '';
+            document.getElementById('linkText').focus();
+        }
+
+        function closeLinkDialog() {
+            document.getElementById('linkDialog').classList.remove('active');
+        }
+
+        function insertLinkDialog() {
+            const text = document.getElementById('linkText').value.trim();
+            const url = document.getElementById('linkUrl').value.trim();
+            const newWindow = document.getElementById('linkNewWindow').checked;
+
+            if (!url) {
+                showToast('请输入链接地址');
+                return;
+            }
+
+            const linkHtml = `<a href="${url}" ${newWindow ? 'target="_blank"' : ''}>${text || url}</a>`;
+            formatText('insertHTML', linkHtml);
+            closeLinkDialog();
+        }
+
+        // 实现待办清单功能
+        function insertCheckbox() {
+            const checkboxHtml = `
+                <div style="display: flex; align-items: center; margin: 5px 0;">
+                    <input type="checkbox" style="margin-right: 5px;">
+                    <span contenteditable="false" style="cursor: pointer;">待办事项</span>
+                </div>
+            `;
+            formatText('insertHTML', checkboxHtml);
+        }
+
+        function showImageDialog() {
+            document.getElementById('imageDialog').classList.add('active');
+            // 重置标签页
+            switchImageTab('url');
+            document.getElementById('imageUrl').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+        }
+
+        function closeImageDialog() {
+            document.getElementById('imageDialog').classList.remove('active');
+            document.getElementById('imageUpload').value = '';
+        }
+
+        function switchImageTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+            if (tab === 'url') {
+                document.querySelector('#imageUrlTab').classList.add('active');
+                document.querySelector('.tab-btn').classList.add('active');
+            } else {
+                document.querySelector('#imageUploadTab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            }
+        }
+
+        function insertImageDialog() {
+            const imageUrlTab = document.getElementById('imageUrlTab');
+            const imageUploadTab = document.getElementById('imageUploadTab');
+
+            if (imageUrlTab.classList.contains('active')) {
+                const url = document.getElementById('imageUrl').value.trim();
+                if (!url) {
+                    showToast('请输入图片URL');
+                    return;
+                }
+
+                const imgHtml = `<img src="${url}" alt="图片" style="max-width: 100%; height: auto; border-radius: 4px;">`;
+                formatText('insertHTML', imgHtml);
+                closeImageDialog();
+            } else {
+                const fileInput = document.getElementById('imageUpload');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    if (file.size > 5 * 1024 * 1024) {
+                        showToast('图片大小不能超过5MB');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const imgHtml = `<img src="${e.target.result}" alt="图片" style="max-width: 100%; height: auto; border-radius: 4px;">`;
+                        formatText('insertHTML', imgHtml);
+                        closeImageDialog();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // 事件监听
+        function setupEventListeners() {
+            // 搜索功能
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                const noteItems = document.querySelectorAll('.note-item');
+
+                noteItems.forEach(item => {
+                    const title = item.querySelector('.note-item-title').textContent.toLowerCase();
+                    item.style.display = title.includes(query) ? 'block' : 'none';
+                });
+            });
+
+            // 编辑器占位符
+            document.getElementById('editorContent').addEventListener('focus', function() {
+                if (this.innerHTML.trim() === '' || this.innerHTML === '<p>开始输入笔记内容...</p>') {
+                    this.innerHTML = '';
+                }
+            });
+
+            document.getElementById('editorContent').addEventListener('blur', function() {
+                if (this.innerHTML.trim() === '') {
+                    this.innerHTML = '<p>开始输入笔记内容...</p>';
+                }
+            });
+
+            // 图片上传预览
+            document.getElementById('imageUrl').addEventListener('input', function(e) {
+                const url = e.target.value.trim();
+                const preview = document.getElementById('imagePreview');
+
+                if (url) {
+                    preview.innerHTML = `<img src="${url}" alt="预览" onerror="this.parentElement.innerHTML='图片加载失败'">`;
+                } else {
+                    preview.innerHTML = '';
+                }
+            });
+
+            // 点击遮罩关闭对话框
+            document.querySelectorAll('.dialog-overlay').forEach(dialog => {
+                dialog.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        // 自动保存
+        function setupAutoSave() {
+            let saveTimeout;
+
+            document.getElementById('noteTitle').addEventListener('input', function() {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(saveNote, 60000); // 60秒后自动保存
+            });
+
+            document.getElementById('editorContent').addEventListener('input', function() {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(saveNote, 60000); // 60秒后自动保存
+            });
+        }
+
+        // 工具函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) {
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                if (hours === 0) {
+                    const minutes = Math.floor(diff / (1000 * 60));
+                    return minutes === 0 ? '刚刚' : `${minutes}分钟前`;
+                }
+                return `${hours}小时前`;
+            } else if (days === 1) {
+                return '昨天';
+            } else if (days < 7) {
+                return `${days}天前`;
+            } else {
+                return date.toLocaleDateString('zh-CN');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 3000);
+        }
+
+        // 对话框操作
+        function showAboutDialog() {
+            document.getElementById('aboutDialog').classList.add('active');
+        }
+
+        function closeAboutDialog() {
+            document.getElementById('aboutDialog').classList.remove('active');
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveNote();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                createNewNote();
+            }
+            if (e.key === 'Escape') {
+                // 关闭所有对话框
+                document.querySelectorAll('.dialog-overlay').forEach(dialog => {
+                    dialog.classList.remove('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
